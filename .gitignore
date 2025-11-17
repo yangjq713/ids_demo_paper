@@ -13,7 +13,6 @@ samples/sample-*.pdf
 *.out
 *.lof
 *.lot
-*.bbl
 *.blg
 *.gls
 *.cut
@@ -27,8 +26,3 @@ samples/sample-*.pdf
 *~
 *.bcf
 *.run.xml
-samples/ACM-Reference-Format.bst
-samples/*.tex
-samples/*.bbx
-samples/*.cbx
-samples/*.dbx
