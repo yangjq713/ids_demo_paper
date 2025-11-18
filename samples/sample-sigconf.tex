@@ -144,9 +144,9 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-In the architecture and construction industries, efficient information exchange is crucial, yet standards like Industry Foundation Classes and Information Delivery Specification pose challenges due to XML-based format, which is cumbersome for human users and requires extensive standards knowledge and abstract entity definitions. Existing tools exacerbate this with high learning curves, hindering widespread adoption. To address this, we introduce ArcPath Agent, an innovative LLM-driven framework that normalizes natural language industry information requirements directly into valid IDS XML, leveraging large language models' semantic understanding to bridge human-friendly inputs with structured standards.
-Our approach employs a multi-stage agentic workflow for initial normalization, LLM-guided inference, and automated XML generation with IFC validation.
-Experimental evaluations on real-world architectural datasets demonstrate usability improvements compared to traditional tools. Case studies in construction projects highlight its practical impact. ArcPath improves more accessible industrial information requirements exchanges.
+In the architecture and construction industries, efficient information exchange is crucial, yet standards like Industry Foundation Classes and Information Delivery Specification pose challenges due to XML-based format, which is cumbersome for human users and requires extensive standards knowledge and abstract entity definitions. Existing tools exacerbate this with high learning curves, hindering widespread adoption. To address this, we introduce our agent, an innovative LLM-driven framework that normalizes natural language industry information requirements directly into valid IDS XML, leveraging large language models' semantic understanding to bridge human-friendly inputs with structured standards.
+Our approach employs a multi-stage agentic workflow for initial normalization, LLM-guided inference, and automated XML generation with open schemas.
+Case studies in construction projects highlight its practical impact. Our agent improves more accessible industrial information requirements exchanges.
 \end{abstract}
 
 %%
@@ -170,33 +170,65 @@ Experimental evaluations on real-world architectural datasets demonstrate usabil
 \maketitle
 
 \section{Introduction}
+Industrial information requirement exchange often suffers from semantic ambiguities due to terminological variations, multilingual expressions, and natural language nuances, leading to misunderstandings, errors, and collaboration inefficiencies. As illustrated in Figure ~\ref{fig:motivation}, the concept of a ``\textit{wall}'' may appear as die ``\textit{Wand}'' (German), or descriptors like ``\textit{partition wall}'',``\textit{masonry wall}'' or ``\textit{external wall}'' as shown in the diagram, complicating interoperability in construction projects.
+To address this, the engineering sector increasingly employs standards like Industry Foundation Classes (IFC), which map diverse terms to unified entities (e.g., ``\textit{IfcWall}'') via Information Delivery Specifications (IDS) for consistent requirements.
 \begin{figure}[h]
   \centering
   \includegraphics[width=\linewidth]{../images/motivation.pdf}
   \caption{Motivation of Semantic Alignment in Industry Data Exchange.}
-  \Description{A woman and a girl in white dresses sit in an open car.}
+  \label{fig:motivation}
 \end{figure}
-Collaboration between architects and industry stakeholders is essential for successful project execution... Semantic Alignment
-\subsection{RAG}
-Retrieval Augmented Generation (RAG) is a technique that combines the power of retrieval-based models with the ability of generative models to produce high-quality text.
-\subsection{Structured Text Generation via LLM}
+However, traditional methods for expressing information requirements are often inefficient, involving extensive manual drafting that demands high proficiency in open standards from creators. To enhance the efficiency of information requirement exchanges, and leveraging the exceptional performance of Large Language Models (LLMs) in semantic understanding tasks, we propose utilizing LLM to resolve semantic alignment issues in the information exchange process.
+
 \section{Methods}
-Include a complete pipeline diagram and provide an overall description of the entire process.
-
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=\textwidth]{../images/main_frame.pdf}
+  \caption{Framework of Our LLM-Powered Structurer.}
+  \label{fig:framework}
+\end{figure*}
+The gap between natural language descriptions of information exchange requirements and structured information delivery expressions is substantial, posing challenges for direct translation. Traditional approaches that rely on prompting models to generate outputs directly often yield suboptimal results due to the complexity of bridging this divide. To overcome this, our method adopts the core principles of semantic alignment and structured normative splitting as shown in Figure ~\ref{fig:framework}. This strategy decomposes the process into focused intermediate tasks, allowing the model to concentrate on specific subtasks rather than confronting the intricate final generation task head-on, thereby enhancing the overall effectiveness and accuracy of the generated specifications.
 \subsection{Semantic Split}
-Step-one of ArcPath Agent is to split the natural language industry information requirements into semantic units...
-\subsection{Structured Normalization}
-Step-two of ArcPath Agent is to normalize the semantic units into structured IDS XML...
-\subsection{Integration of Outside Knowledgebase}
-Step-three of ArcPath Agent is to integrate the normalized IDS XML with the buildingSmart Data Dictionary to ensure the accuracy and completeness of the generated IDS...
-\subsection{Audit Tool Validation}
-Step-four of ArcPath Agent is to validate the generated IDS XML using the audit tool to ensure compliance with the IDS standard...
+The translation of natural language requirements such as those found in construction regulatory guidelines, into a structured format presents a formidable challenge. This challenge is primarily rooted in the inherent \textit{semantic ambiguity} and \textit{contextual dependencies} of natural language. The \textbf{Semantic Split} module is architected as the foundational stage to address this. It employs a Large Language Model (LLM) to systematically deconstruct the raw text. This module's objective is to parse and partition the input while meticulously preserving the relational context between clauses. This process facilitates the critical transition from unstructured text to a set of discrete, semantically-grounded components amenable to subsequent alignment.
 
+\subsubsection{Natural Language Split}
+In this initial sub-module, the LLM performs a linguistic analysis of the raw input text to extract core \textbf{identifiers}. Leveraging its advanced natural language understanding capabilities, encompassing tokenization and dependency parsing, the LLM isolates pivotal phrases that represent \textbf{atomic units of information}. For instance, given a regulatory passage, it identifies and extracts clauses such as ``\textit{slope protection or retaining walls}'', ``\textit{natural gradient...is greater than 8.0\%}'', and ``\textit{walls with a height greater than 2.0m}''. This operation is not merely string extraction; it is a context-aware segmentation designed to isolate discrete requirements, which form the structured basis for subsequent classification and semantic mapping.
+
+\subsubsection{Facet Classification}
+Following the extraction of identifiers, the Facet Classification sub-module addresses the challenge of imposing a structured, hierarchical interpretation upon these discrete elements. The identifiers, while discrete, lack explicit semantic categorization. To resolve this, the LLM is tasked with mapping each identifier to a predefined \textbf{facet} (e.g., \textit{Entity}, \textit{Property}, \textit{Attribute}) based on instruction templates. This classification is guided by and aligned with the definitional structures of open schemas (e.g., Industry Foundation Classes, IFC). For example, ``\textit{Retaining/walls}'' is classified as an \textit{Entity}, while ``\textit{Site gradient}'' and ``\textit{Wall height}'' are classified as \textit{Property}. The LLM's role here is the \textit{disambiguation} of terms, ensuring that the resulting set of facets is not only structured but also semantically prepared for integration into the Memory Bank and robust alignment with canonical standards.
+
+\subsection{Semantic Alignment}
+The Semantic Alignment module constitutes the core integration phase of the framework. Its primary objective is to bridge the \textit{semantic gap} between the locally-defined, ad-hoc facets (derived from the input text) and the formalized, canonical representations within structured open schemas. This process is essential for resolving \textbf{terminological heterogeneity} and semantic inconsistencies, which are significant barriers to interoperability. The LLM Agent orchestrates this alignment, ensuring that the natural language elements are accurately and verifiably mapped to their corresponding schema-defined counterparts, a prerequisite for achieving data interoperability and compliance accuracy.
+
+\subsubsection{Entity Matching}
+Within this sub-module, the LLM executes a similarity-based matching to identify correspondences between input facets and schema entities. It leverages text embedding models to compute high-dimensional vector representations for both the input facets and the definitions within the open schema knowledge base. By calculating the semantic similarity  between the query embedding and the schema definition embeddings, the LLM identifies the most plausible candidates. This embedding-based approach provides robustness against lexical variations and synonyms. The LLM's adaptive reasoning is then employed to refine these matches, incorporating contextual cues to select the alignment that best conforms to the open schema's constraints.
+
+\subsubsection{Outside Knowledge Integration}
+Canonical open standards prioritize broad interoperability but lack granularity for project- or organization-specific needs, leading to hybrid requirements blending standards with local schemas or proprietary conventions. The Outside Knowledge Integration sub-module tackles schema hybridization via an LLM nt that queries external knowledge bases—including public standards (e.g., OmniClass) and local/proprietary repositories—through APIs. It fuses retrieved candidate schemas with internal open schema definitions, providing semantic context to define local requirements. This ensures comprehensive, accurate alignment, yielding robust schemas that capture the hybrid essence of real-world demands.
+
+\subsection{Memory Bank}
+The Memory Bank functions as the centralized, persistent repository that underpins the framework's \textit{statefulness} and \textit{consistency}. It systematically stores all artifacts generated during the split and alignment processes: raw text, identifiers, candidate schemas (from both internal knowledge bases and external sources), open schema-derived candidates, and the classified facets. This repository serves a dual purpose: 
+\begin{enumerate}
+    \item It facilitates iterative refinement by providing the LLM Agent with rapid access to historical alignments and standard references, enabling the system to learn and improve.
+    \item It ensures downstream consistency by acting as the canonical source from which a final, structured output. 
+\end{enumerate}
+By querying these stored, aligned facets (e.g., ``\textit{Retaining/walls}'' $\rightarrow$    ``\textit{IfcWall})'', the system guarantees that all outputs are consistent and adhere strictly to the target open schemas.
 \section{Industry Application Case Studies}
-In Shenzhen Internation Comunication Center
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../images/Case.pdf}
+  \caption{Industry Application Case Study: Shenzhen International Communication Center (SICC).}
+  \label{fig:case}
+\end{figure}
+The Shenzhen International Communication Center (SICC) project, which located in Shenzhen, China, comprises over 434,000 square meters of gross floor area on a 10-hectare site, with a 218,000 square meter international conference center as its core facility. As a high-profile public project integrating administration, culture, and commerce, it demanded precise and transparent information exchange from the early planning stages, requiring the use of open standards like Information Delivery Specification to clearly define and verify data requirements across all stakeholders.
 
+In the SICC project, the project team utilized our system to process the Employer's Information Requirements (EIR) document. The EIR was uploaded to the platform, enabling our system to automatically generate an Information Delivery Specification (IDS) file as Figure ~\ref{fig:case}. This generated IDS was subsequently employed to perform validation checks against the project models.
+
+To evaluate the performance of our system, we focused on a key metric: the total time required for an expert to produce a complete and valid IDS. This assessment was conducted on a substantial scale, involving the processing of a large volume of requirements across 14 complex IDS files, encompassing more than 1,000 individual requirements.
+Project experts estimated that manually creating these IDS files would demand approximately 24 hours of dedicated expert effort. In contrast, leveraging the arcPath IDS agent to analyze the requirement document and generate an initial version of the IDS reduced the automated processing time to 32 minutes, yielding a raw productivity improvement of over 97\%.
+Recognizing the necessity of human oversight in the workflow, the total time—including expert validation and subsequent manual edits—was approximately 6 hours. This resulted in an overall time savings of over 73\% compared to the manual approach, representing a significant enhancement in productivity for information requirement management in large-scale engineering projects.
 \section{Conclusion}
-
+In this paper, we presented the our system, a novel framework that leverages large language models to automatically generate Information Delivery Specifications from natural language requirements. Our agent demonstrates significant advantages over traditional methods, including improved accuracy, efficiency, and scalability. Our system has been initially made available to the public; some users have joined our waiting list, and some have already begun using it. Future work will focus on expanding the agent's capabilities to handle more complex requirements and integrating it into existing engineering tools.
 \end{document}
 \endinput
   %%

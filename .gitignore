@@ -26,3 +26,4 @@ samples/sample-*.pdf
 *~
 *.bcf
 *.run.xml
+.DS_Store
